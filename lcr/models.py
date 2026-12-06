@@ -11,5 +11,3 @@ class Problem:
     interval: int = 0
     ease_factor: float = 2.5
     next_review: date = field(default_factory=date.today)
-
-

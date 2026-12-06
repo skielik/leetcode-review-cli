@@ -4,8 +4,8 @@ from pathlib import Path
 
 from lcr.models import Problem
 from lcr.scheduler import MAXIMUM_GRADE, MINIMUM_GRADE, apply_grade, due_problems
-from lcr.storage import DATA_PATH, load, save
 from lcr.stats import pattern_stats
+from lcr.storage import DATA_PATH, load, save
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -39,9 +39,7 @@ def main(argv: list[str] | None = None) -> None:
     review_cmd.add_argument("number", type=int, help="The number of the problem.")
     _add_argument_grade(review_cmd)
 
-    subparsers.add_parser(
-        "stats", help="Show average ease per pattern, weakest first."
-    )
+    subparsers.add_parser("stats", help="Show average ease per pattern, weakest first.")
 
     args = parser.parse_args(argv)
 
@@ -75,16 +73,14 @@ def _cmd_add(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     problems = load(args.data_file)
     if args.number in problems:
         parser.error(
-            f"problem {args.number} already exists; "
-            f"use 'lcr review {args.number}' to review it"
+            f"problem {args.number} already exists; use 'lcr review {args.number}' to review it"
         )
     new_problem = Problem(args.number, args.title, args.patterns)
     apply_grade(new_problem, args.grade, date.today())
     problems[new_problem.number] = new_problem
     save(problems, args.data_file)
     print(
-        f"Added {new_problem.number} {new_problem.title}. "
-        f"Next review: {new_problem.next_review}."
+        f"Added {new_problem.number} {new_problem.title}. Next review: {new_problem.next_review}."
     )
 
 
@@ -105,10 +101,12 @@ def _cmd_today(args: argparse.Namespace) -> None:
         number_width = max(number_width, len(str(problem.number)))
         title_width = max(title_width, len(problem.title))
         overdue_width = max(overdue_width, len(str((today - problem.next_review).days)))
-    print(f"|{"#":<{number_width}}|{"Title":<{title_width}}|{"Days overdue":>{overdue_width}}|")
+    print(f"|{'#':<{number_width}}|{'Title':<{title_width}}|{'Days overdue':>{overdue_width}}|")
     for problem in due:
         days_overdue = (today - problem.next_review).days
-        print(f"|{problem.number:<{number_width}}|{problem.title:<{title_width}}|{days_overdue:>{overdue_width}}|")
+        print(
+            f"|{problem.number:<{number_width}}|{problem.title:<{title_width}}|{days_overdue:>{overdue_width}}|"
+        )
 
 
 def _cmd_stats(args: argparse.Namespace) -> None:
@@ -124,11 +122,7 @@ def _cmd_stats(args: argparse.Namespace) -> None:
         pattern_width = max(pattern_width, len(stat.pattern))
         count_width = max(count_width, len(str(stat.count)))
         ease_width = max(ease_width, len(f"{stat.average_ease:.2f}"))
-    print(
-        f"|{'Pattern':<{pattern_width}}"
-        f"|{'Problems':>{count_width}}"
-        f"|{'Avg ease':>{ease_width}}|"
-    )
+    print(f"|{'Pattern':<{pattern_width}}|{'Problems':>{count_width}}|{'Avg ease':>{ease_width}}|")
     for stat in stats:
         print(
             f"|{stat.pattern:<{pattern_width}}"
@@ -142,15 +136,17 @@ def _cmd_review(args: argparse.Namespace, parser: argparse.ArgumentParser) -> No
     today = date.today()
     problem = problems.get(args.number)
     if problem is None:
-        parser.error(f"problem {args.number} does not exist; "
-                     f"use 'lcr add {args.number} TITLE "
-                      "--patterns PATTERN --grade N' to add it"
+        parser.error(
+            f"problem {args.number} does not exist; "
+            f"use 'lcr add {args.number} TITLE "
+            "--patterns PATTERN --grade N' to add it"
         )
     elif problem.next_review > today:
         print(f"Note: {problem.number} is not due until {problem.next_review}; reviewing early.")
     apply_grade(problem, args.grade, today)
     save(problems, args.data_file)
-    print(f"Reviewed {problem.number} {problem.title}. " 
-          f"Next review in {(problem.next_review - today).days} "
-          f"day(s) ({problem.next_review})"
+    print(
+        f"Reviewed {problem.number} {problem.title}. "
+        f"Next review in {(problem.next_review - today).days} "
+        f"day(s) ({problem.next_review})"
     )

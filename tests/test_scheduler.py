@@ -2,9 +2,8 @@ from datetime import date
 
 import pytest
 
-from lcr.scheduler import apply_grade, due_problems
 from lcr.models import Problem
-
+from lcr.scheduler import apply_grade, due_problems
 
 TODAY = date(2026, 11, 1)
 
@@ -54,15 +53,7 @@ def test_apply_grade_failure_after_success():
 
 
 @pytest.mark.parametrize(
-    "grade, expected",
-    [
-        (0, 1.7),
-        (1, 1.96),
-        (2, 2.18),
-        (3, 2.36),
-        (4, 2.5),
-        (5, 2.6)
-    ]
+    "grade, expected", [(0, 1.7), (1, 1.96), (2, 2.18), (3, 2.36), (4, 2.5), (5, 2.6)]
 )
 def test_apply_grade_changes_ease_factor_by_grade(grade, expected):
     p = Problem(1, "Test_Problem", ["Test_Pattern"])
@@ -92,21 +83,21 @@ def test_apply_grade_invalid_grade_raises_value_error(grade):
 def test_apply_grade_invalid_grade_leaves_problem_unchanged(grade):
     p = Problem(
         1,
-        "Test_Problem", 
-        ["Test_Pattern"], 
-        repetitions=2, 
-        interval=15, 
-        ease_factor=2.6, 
-        next_review=date(2026,11, 5)
+        "Test_Problem",
+        ["Test_Pattern"],
+        repetitions=2,
+        interval=15,
+        ease_factor=2.6,
+        next_review=date(2026, 11, 5),
     )
     p_duplicate = Problem(
         1,
         "Test_Problem",
-        ["Test_Pattern"], 
-        repetitions=2, 
-        interval=15, 
-        ease_factor=2.6, 
-        next_review=date(2026,11, 5)
+        ["Test_Pattern"],
+        repetitions=2,
+        interval=15,
+        ease_factor=2.6,
+        next_review=date(2026, 11, 5),
     )
 
     with pytest.raises(ValueError):
@@ -126,9 +117,13 @@ def test_due_problems_excludes_future_problem():
 
 def test_due_problems_sorts_by_date_then_ease():
     p_1 = Problem(1, "Test_Problem_1", ["Test_Pattern"], next_review=TODAY, ease_factor=1.8)
-    p_2 = Problem(2, "Test_Problem_2", ["Test_Pattern"], next_review=TODAY, ease_factor= 2.6)
-    p_3 = Problem(3, "Test_Problem_3", ["Test_Pattern"], next_review=date(2026, 10, 1), ease_factor=2.5)
-    p_4 = Problem(4, "Test_Problem_4", ["Test_Pattern"], next_review=date(2026, 10, 1), ease_factor=1.4)
+    p_2 = Problem(2, "Test_Problem_2", ["Test_Pattern"], next_review=TODAY, ease_factor=2.6)
+    p_3 = Problem(
+        3, "Test_Problem_3", ["Test_Pattern"], next_review=date(2026, 10, 1), ease_factor=2.5
+    )
+    p_4 = Problem(
+        4, "Test_Problem_4", ["Test_Pattern"], next_review=date(2026, 10, 1), ease_factor=1.4
+    )
     problems = {1: p_1, 2: p_2, 3: p_3, 4: p_4}
 
     assert due_problems(problems, TODAY) == [p_4, p_3, p_1, p_2]

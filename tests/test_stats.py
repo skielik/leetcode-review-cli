@@ -1,7 +1,7 @@
 import pytest
 
-from lcr.stats import PatternStat, pattern_stats
 from lcr.models import Problem
+from lcr.stats import PatternStat, pattern_stats
 
 
 def test_pattern_stats_empty_dictionary_returns_empty_list():
@@ -34,7 +34,7 @@ def test_pattern_stats_a_few_problems_one_pattern():
         problem_1.number: problem_1,
         problem_2.number: problem_2,
         problem_3.number: problem_3,
-        problem_4.number: problem_4
+        problem_4.number: problem_4,
     }
 
     stats = pattern_stats(problems)
@@ -53,7 +53,7 @@ def test_pattern_stats_sorts_by_lowest_average_first():
         problem_1.number: problem_1,
         problem_2.number: problem_2,
         problem_3.number: problem_3,
-        problem_4.number: problem_4
+        problem_4.number: problem_4,
     }
 
     stats = pattern_stats(problems)
@@ -78,13 +78,9 @@ def test_pattern_stats_equal_average_sorted_by_count():
         problem_1.number: problem_1,
         problem_2.number: problem_2,
         problem_3.number: problem_3,
-        problem_4.number: problem_4
+        problem_4.number: problem_4,
     }
 
-    stats = [
-        PatternStat("b", 3, 2.5),
-        PatternStat("c", 2, 2.5),
-        PatternStat("a", 1, 2.5)
-    ]
+    stats = [PatternStat("b", 3, 2.5), PatternStat("c", 2, 2.5), PatternStat("a", 1, 2.5)]
 
     assert stats == pattern_stats(problems)

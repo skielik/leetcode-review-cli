@@ -1,23 +1,22 @@
 import json
 from dataclasses import asdict
-from pathlib import Path
 from datetime import date
+from pathlib import Path
 
 from lcr.models import Problem
-
 
 DATA_PATH = Path.home() / ".lcr" / "problems.json"
 
 
 def _to_dict(problem: Problem) -> dict:
     d = asdict(problem)
-    d['next_review'] = d['next_review'].isoformat()
+    d["next_review"] = d["next_review"].isoformat()
     return d
 
 
 def _from_dict(data: dict) -> Problem:
     data = dict(data)
-    data['next_review'] = date.fromisoformat(data['next_review'])
+    data["next_review"] = date.fromisoformat(data["next_review"])
     problem = Problem(**data)
     return problem
 
@@ -33,5 +32,5 @@ def load(path: Path = DATA_PATH) -> dict[int, Problem]:
         return {}
     with open(path, "r") as f:
         list_with_data = json.load(f)
-    problems = {element['number']: _from_dict(element) for element in list_with_data}
+    problems = {element["number"]: _from_dict(element) for element in list_with_data}
     return problems

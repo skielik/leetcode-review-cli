@@ -2,8 +2,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from lcr.models import Problem
 from lcr.cli import main
+from lcr.models import Problem
 from lcr.storage import load, save
 
 
@@ -13,12 +13,20 @@ def data_file(tmp_path):
 
 
 def test_add_creates_problem(data_file, capsys):
-    main([
-        "--data-file", str(data_file), 
-        "add", "1", "Test", 
-        "--patterns", "  PatterN Test ", " pAttern  ", 
-        "--grade", "4"
-    ])
+    main(
+        [
+            "--data-file",
+            str(data_file),
+            "add",
+            "1",
+            "Test",
+            "--patterns",
+            "  PatterN Test ",
+            " pAttern  ",
+            "--grade",
+            "4",
+        ]
+    )
 
     problems = load(data_file)
 
@@ -30,21 +38,25 @@ def test_add_creates_problem(data_file, capsys):
 
 
 def test_add_duplicate_gives_error(data_file, capsys):
-    main([
-        "--data-file", str(data_file), 
-        "add", "1", "Test", 
-        "--patterns", "pattern", 
-        "--grade", "4"
-        ])
+    main(
+        ["--data-file", str(data_file), "add", "1", "Test", "--patterns", "pattern", "--grade", "4"]
+    )
     before = load(data_file)
 
     with pytest.raises(SystemExit) as exc_info:
-        main([
-            "--data-file", str(data_file), 
-            "add", "1", "Duplicate", 
-            "--patterns", "pattern", 
-            "--grade", "4"
-        ]) 
+        main(
+            [
+                "--data-file",
+                str(data_file),
+                "add",
+                "1",
+                "Duplicate",
+                "--patterns",
+                "pattern",
+                "--grade",
+                "4",
+            ]
+        )
 
     assert exc_info.value.code == 2
     assert before == load(data_file)
@@ -53,12 +65,19 @@ def test_add_duplicate_gives_error(data_file, capsys):
 
 def test_add_invalid_grade(data_file, capsys):
     with pytest.raises(SystemExit) as exc_info:
-        main([
-            "--data-file", str(data_file), 
-            "add", "1", "Test", 
-            "--patterns", "pattern", 
-            "--grade", "7"
-        ])
+        main(
+            [
+                "--data-file",
+                str(data_file),
+                "add",
+                "1",
+                "Test",
+                "--patterns",
+                "pattern",
+                "--grade",
+                "7",
+            ]
+        )
 
     assert exc_info.value.code == 2
     assert not data_file.exists()
@@ -66,10 +85,7 @@ def test_add_invalid_grade(data_file, capsys):
 
 
 def test_today_file_not_exists(data_file, capsys):
-    main([
-        "--data-file", str(data_file), 
-        "today"
-    ])
+    main(["--data-file", str(data_file), "today"])
 
     assert "No problems yet" in capsys.readouterr().out
 
@@ -80,15 +96,12 @@ def test_today_print_only_today_and_past_problems(data_file, capsys):
     problems = {
         1: Problem(1, "Overdue Task", ["pattern"], next_review=today - timedelta(days=2)),
         2: Problem(2, "Due Today Task", ["pattern"], next_review=today),
-        3: Problem(3, "Future Task", ["pattern"], next_review=today + timedelta(days=3))
+        3: Problem(3, "Future Task", ["pattern"], next_review=today + timedelta(days=3)),
     }
 
     save(problems, data_file)
 
-    main([
-        "--data-file", str(data_file), 
-        "today"
-    ])
+    main(["--data-file", str(data_file), "today"])
 
     out = capsys.readouterr().out
 
@@ -103,15 +116,12 @@ def test_today_only_future_problems_prints_none_due(data_file, capsys):
     problems = {
         1: Problem(1, "Task in one day", ["pattern"], next_review=today + timedelta(days=1)),
         2: Problem(2, "Task in two days", ["pattern"], next_review=today + timedelta(days=2)),
-        3: Problem(3, "Task in three days", ["pattern"], next_review=today + timedelta(days=3))
+        3: Problem(3, "Task in three days", ["pattern"], next_review=today + timedelta(days=3)),
     }
 
     save(problems, data_file)
 
-    main([
-        "--data-file", str(data_file), 
-        "today"
-    ])
+    main(["--data-file", str(data_file), "today"])
 
     assert "No problems due today" in capsys.readouterr().out
 
@@ -119,17 +129,11 @@ def test_today_only_future_problems_prints_none_due(data_file, capsys):
 def test_review_problem_due_today(data_file, capsys):
     today = date.today()
 
-    problems = {
-        1: Problem(1, "Test", ["pattern"],repetitions=1, interval=1, next_review=today)
-    }
+    problems = {1: Problem(1, "Test", ["pattern"], repetitions=1, interval=1, next_review=today)}
 
     save(problems, data_file)
 
-    main([
-        "--data-file", str(data_file), 
-        "review", "1",
-        "--grade", "4"
-    ])
+    main(["--data-file", str(data_file), "review", "1", "--grade", "4"])
 
     out = capsys.readouterr().out
 
@@ -144,16 +148,14 @@ def test_review_future_problem_with_note(data_file, capsys):
     today = date.today()
 
     problems = {
-        1: Problem(1, "Test", ["pattern"],repetitions=1, interval=1, next_review=today + timedelta(days=5))
+        1: Problem(
+            1, "Test", ["pattern"], repetitions=1, interval=1, next_review=today + timedelta(days=5)
+        )
     }
 
     save(problems, data_file)
 
-    main([
-        "--data-file", str(data_file), 
-        "review", "1",
-        "--grade", "4"
-    ])
+    main(["--data-file", str(data_file), "review", "1", "--grade", "4"])
 
     out = capsys.readouterr().out
 
@@ -166,18 +168,12 @@ def test_review_future_problem_with_note(data_file, capsys):
 
 def test_review_no_such_problem_error(data_file, capsys):
 
-    problems = {
-        1: Problem(1, "Test", ["pattern"])
-    }
+    problems = {1: Problem(1, "Test", ["pattern"])}
 
     save(problems, data_file)
 
     with pytest.raises(SystemExit) as exc_info:
-        main([
-            "--data-file", str(data_file), 
-            "review", "2",
-            "--grade", "4"
-        ])
+        main(["--data-file", str(data_file), "review", "2", "--grade", "4"])
 
     assert exc_info.value.code == 2
     assert "does not exist" in capsys.readouterr().err
@@ -187,7 +183,7 @@ def test_review_no_such_problem_error(data_file, capsys):
 def test_stats_sorts_correctly(data_file, capsys):
     problems = {
         1: Problem(1, "Test_1", ["two pointers"], ease_factor=2.6),
-        2: Problem(2, "Test_2", ["hash map"], ease_factor=1.8)
+        2: Problem(2, "Test_2", ["hash map"], ease_factor=1.8),
     }
 
     save(problems, data_file)
