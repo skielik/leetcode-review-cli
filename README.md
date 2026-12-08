@@ -134,3 +134,7 @@ ruff format . && ruff check .   # format and lint
 - **Pattern-based review.** Repeating the exact same problem can turn into memorizing its solution. Instead, `lcr` could pick a different problem from your weakest pattern, so you practice the idea rather than the answer.
 - **Review history.** Store every grade, not just the current ease factor, to show progress over time.
 - **FSRS** as an alternative scheduler.
+
+## License
+
+[MIT](LICENSE)
