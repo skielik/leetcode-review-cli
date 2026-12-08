@@ -1,5 +1,7 @@
 # lcr — LeetCode Review CLI
 
+[![CI](https://github.com/skielik/leetcode-review-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/skielik/leetcode-review-cli/actions/workflows/ci.yml)
+
 A command-line tool for spaced repetition of solved LeetCode problems.
 
 ## Why?
